@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Inventory Item</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <script>
+        function confirmAdd() {
+            return confirm("Are you sure you want to add this item?");
+        }
+
+        function fillCurrentDateTime() {
+            const now = new Date();
+            const formatted = now.toISOString().slice(0, 19).replace("T", " ");
+            document.getElementById('lastUpdated').value = formatted;
+        }
+
+        window.onload = fillCurrentDateTime;
+    </script>
+</head>
+<body>
+<div class="container mt-5">
+    <h2>Add New Inventory Item</h2>
+    <form method="post" onsubmit="return confirmAdd()">
+        <div class="form-group">
+            <label for="name">Item Name:</label>
+            <input type="text" class="form-control" name="name" required>
+        </div>
+
+        <div class="form-group">
+            <label for="quantity">Quantity:</label>
+            <input type="number" class="form-control" name="quantity" required>
+        </div>
+
+        <div class="form-group">
+            <label for="category">Category:</label>
+            <input type="text" class="form-control" name="category" required>
+        </div>
+
+        <div class="form-group">
+            <label for="lastUpdated">Last Updated:</label>
+            <input type="text" class="form-control" id="lastUpdated" name="lastUpdated" readonly>
+        </div>
+
+        <button type="submit" class="btn btn-success">Add Item</button>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary ml-2">Cancel</a>
+    </form>
+</div>
+</body>
+</html>

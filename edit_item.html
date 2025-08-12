@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Inventory Item</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <script>
+        function confirmEdit() {
+            return confirm("Are you sure you want to save these changes?");
+        }
+
+        function fillCurrentDateTime() {
+            const now = new Date();
+            const formatted = now.toISOString().slice(0, 19).replace("T", " ");
+            document.getElementById('lastUpdated').value = formatted;
+        }
+
+        window.onload = fillCurrentDateTime;
+    </script>
+</head>
+<body>
+<div class="container mt-5">
+    <h2>Edit Item</h2>
+    <form method="post" onsubmit="return confirmEdit()">
+        <div class="form-group">
+            <label for="name">Item Name:</label>
+            <input type="text" class="form-control" name="name" value="{{ item.Name }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="quantity">Quantity:</label>
+            <input type="number" class="form-control" name="quantity" value="{{ item.Quantity }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="category">Category:</label>
+            <input type="text" class="form-control" name="category" value="{{ item.Category }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="lastUpdated">Last Updated:</label>
+            <input type="text" class="form-control" id="lastUpdated" name="lastUpdated" readonly>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary ml-2">Cancel</a>
+    </form>
+</div>
+</body>
+</html>

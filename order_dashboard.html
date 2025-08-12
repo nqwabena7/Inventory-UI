@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<h4 class="mb-4">Order Management Dashboard</h4>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-success text-white">
+                Top Ordered Products
+            </div>
+            <div class="card-body">
+                <ul class="list-group">
+                    {% for product, total in top_products %}
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>{{ product }}</span>
+                            <span class="badge bg-primary">{{ total }}</span>
+                        </li>
+                    {% else %}
+                        <li class="list-group-item text-muted">No data available</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add more widgets below if needed -->
+</div>
+{% endblock %}

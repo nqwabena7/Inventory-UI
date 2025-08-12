@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SAS Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap & FontAwesome -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            overflow-x: hidden;
+        }
+
+        .wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background-color: #343a40;
+            color: white;
+            width: 240px;
+            flex-shrink: 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            padding-top: 20px;
+            overflow-y: auto;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar.hidden {
+            transform: translateX(-100%);
+        }
+
+        .sidebar .nav-link {
+            color: white;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .sidebar .nav-link:hover {
+            background-color: #495057;
+            text-decoration: none;
+        }
+
+        .sidebar .nav-link i {
+            margin-right: 10px;
+        }
+
+        .sidebar .section-title {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #adb5bd;
+            padding: 10px 20px 0 20px;
+        }
+
+        .sidebar .logout-link {
+            width: 100%;
+            margin-top: 20px;
+            padding: 0 20px 20px;
+        }
+
+        .toggle-btn {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            background-color: #343a40;
+            color: white;
+            border: none;
+            z-index: 1100;
+            padding: 6px 12px;
+            border-radius: 4px;
+        }
+
+        @media (min-width: 768px) {
+            .toggle-btn {
+                display: none;
+            }
+
+            .sidebar {
+                transform: translateX(0);
+            }
+        }
+
+        /* Content */
+        .content {
+            margin-left: 240px;
+            padding: 20px;
+            flex-grow: 1;
+            transition: margin-left 0.3s ease;
+            width: 100%;
+        }
+
+        @media (max-width: 767px) {
+            .content {
+                margin-left: 0;
+            }
+        }
+
+        .card-category {
+            color: #fff;
+            cursor: pointer;
+            transition: transform 0.2s;
+            min-height: 120px;
+            border: none;
+            border-radius: 10px;
+        }
+
+        .card-category:hover {
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body>
+
+<!-- Mobile Toggle Button -->
+<button class="btn toggle-btn" onclick="toggleSidebar()">☰</button>
+
+<div class="wrapper">
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <!-- Category Section -->
+        <div class="section-title">Categories</div>
+        {% for cat in category_summary %}
+        <a href="{{ url_for('category_dashboard', category=cat.name) }}" class="nav-link">
+            <i class="fas fa-box"></i>
+            <span>{{ cat.name }}</span>
+        </a>
+        {% endfor %}
+
+        <!-- Order Section -->
+        <div class="section-title">Orders</div>
+        <a href="{{ url_for('place_order') }}" class="nav-link">
+            <i class="fas fa-cart-plus"></i> <span>Place Order</span>
+        </a>
+        <a href="{{ url_for('view_orders') }}" class="nav-link">
+            <i class="fas fa-clipboard-list"></i> <span>My Orders</span>
+        </a>
+
+        <!-- Admin Section -->
+        {% if session['role'] == 'admin' %}
+        <div class="section-title">Admin Panel</div>
+        <a href="{{ url_for('register') }}" class="nav-link">
+            <i class="fas fa-user-plus"></i>
+            <span>Register User</span>
+        </a>
+        <a href="{{ url_for('manage_users') }}" class="nav-link">
+            <i class="fas fa-user-cog"></i>
+            <span>Manage Users</span>
+        </a>
+        {% endif %}
+
+        <!-- Logout -->
+        <div class="logout-link">
+            <a href="{{ url_for('logout') }}" class="nav-link text-danger">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Content Area -->
+    <div class="content" id="mainContent">
+        <div class="container-fluid">
+            <div class="row">
+                {% for cat in category_summary %}
+                <div class="col-sm-6 col-md-4 col-lg-3 mb-4">
+                    <div class="card card-category shadow" style="background-color: {{ cat.color }};" onclick="location.href='{{ url_for('category_dashboard', category=cat.name) }}'">
+                        <div class="card-body d-flex flex-column justify-content-between">
+                            <h5 class="card-title">
+                                <i class="fas fa-box"></i> {{ cat.name }}
+                            </h5>
+                            <p class="card-text">Total Items: {{ cat.count }}</p>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script>
+    function toggleSidebar() {
+        document.getElementById("sidebar").classList.toggle("hidden");
+    }
+</script>
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

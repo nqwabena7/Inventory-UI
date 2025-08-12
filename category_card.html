@@ -1,0 +1,12 @@
+
+<div class="col-md-3 mb-4">
+    <div class="card text-white bg-primary h-100">
+        <div class="card-body">
+            <h5 class="card-title">{{ category }}</h5>
+            <p class="card-text display-4">{{ count }}</p>
+        </div>
+        <div class="card-footer bg-transparent border-top-0">
+            <a href="{{ url_for('filtered_category', category=category) }}" class="text-white">View Products</a>
+        </div>
+    </div>
+</div>

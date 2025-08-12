@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Orders Dashboard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body>
+<div class="container mt-5">
+    <h2 class="mb-4">📦 Orders Management Dashboard</h2>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        {% set status_colors = {'Pending': 'secondary', 'Approved': 'success', 'Rejected': 'danger'} %}
+        {% for status in ['Pending', 'Approved', 'Rejected'] %}
+            <div class="col-md-4">
+                <div class="card text-white bg-{{ status_colors[status] }} mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ status }} Orders</h5>
+                        <p class="card-text">
+                            {{ orders | selectattr('Status', 'equalto', status) | list | length }} order(s)
+                        </p>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Filters -->
+    <form method="POST" class="row g-3 mb-4">
+        <div class="col-md-4">
+            <select name="status" class="form-select">
+                <option value="">-- Filter by Status --</option>
+                <option value="Pending" {{ 'selected' if selected_status == 'Pending' }}>Pending</option>
+                <option value="Approved" {{ 'selected' if selected_status == 'Approved' }}>Approved</option>
+                <option value="Rejected" {{ 'selected' if selected_status == 'Rejected' }}>Rejected</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <select name="username" class="form-select">
+                <option value="">-- Filter by User --</option>
+                {% for user in all_users %}
+                    <option value="{{ user }}" {% if selected_user == user %}selected{% endif %}>{{ user }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-primary">Apply Filters</button>
+            <a href="{{ url_for('all_orders') }}" class="btn btn-secondary">Reset</a>
+        </div>
+    </form>
+
+    <!-- Orders Table -->
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+        <tr>
+            <th>Order ID</th>
+            <th>User</th>
+            <th>Product</th>
+            <th>Qty</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for order in orders %}
+            <tr>
+                <td>{{ order.OrderID }}</td>
+                <td>{{ order.Username }}</td>
+                <td>{{ order.ProductName }}</td>
+                <td>{{ order.Quantity }}</td>
+                <td>
+                    <span class="badge bg-{{ status_colors.get(order.Status, 'light') }}">{{ order.Status }}</span>
+                </td>
+                <td>{{ order.OrderDate.strftime('%Y-%m-%d') if order.OrderDate else '' }}</td>
+                <td>
+                    {% if order.Status == 'Pending' %}
+                        <a href="{{ url_for('update_order_status', order_id=order.OrderID, action='approve') }}" class="btn btn-sm btn-success">Approve</a>
+                        <a href="{{ url_for('update_order_status', order_id=order.OrderID, action='reject') }}" class="btn btn-sm btn-danger">Reject</a>
+                    {% else %}
+                        <em>N/A</em>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

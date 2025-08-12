@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>User Management</h2>
+<table class="table table-bordered table-hover">
+    <thead class="table-dark text-center">
+        <tr>
+            <th>ID</th>
+            <th>Username</th>
+            <th>Role</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for user in users %}
+        <tr class="text-center">
+            <td>{{ user.UserID }}</td>
+            <td>{{ user.Username }}</td>
+            <td>{{ user.Role }}</td>
+            <td>
+                <form method="POST" class="d-inline">
+                    <input type="hidden" name="user_id" value="{{ user.UserID }}">
+                    {% if user.Role != 'admin' %}
+                        <button name="action" value="promote" class="btn btn-sm btn-success">Promote</button>
+                    {% endif %}
+                    {% if user.Role != 'viewer' %}
+                        <button name="action" value="demote" class="btn btn-sm btn-warning">Demote</button>
+                    {% endif %}
+                    {% if user.Username != session['user'] %}
+                        <button name="action" value="delete" class="btn btn-sm btn-danger"
+                                onclick="return confirm('Are you sure?')">Delete</button>
+                    {% endif %}
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<a href="{{ url_for('index') }}" class="btn btn-secondary">Back to Dashboard</a>
+{% endblock %}
